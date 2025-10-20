@@ -36,12 +36,12 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Menu
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale // Importez ContentScale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Recherche( ) {
-    val viewModel: MainViewModel = viewModel()
+fun Recherche( Details : ()-> Unit, viewModel: MainViewModel) {
     var searchText by remember { mutableStateOf("") }
     val books by viewModel.books.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
@@ -88,7 +88,14 @@ fun Recherche( ) {
             if (isLoading) {
                 CircularProgressIndicator()
             } else {
-                BookList(books = books)
+                BookList(
+                    books = books,
+                    // NOUVEAU : Passe l'action de navigation
+                    onBookClick = { book ->
+                        viewModel.SetbookDetails(book)
+                        Details()
+                    }
+                )
             }
         }
     }
@@ -177,7 +184,7 @@ fun FilterArea() {
 }
 
 @Composable
-fun BookList(books: List<Book>) {
+fun BookList(books: List<Book>, onBookClick: (Book) -> Unit) { // AJOUT : onBookClick
     if (books.isEmpty()) {
         Text("Aucun résultat trouvé. Lancez une recherche !")
         return
@@ -188,7 +195,7 @@ fun BookList(books: List<Book>) {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(books) { book ->
-            BookItem(book = book)
+            BookItem(book = book, onBookClick = onBookClick) // PASSAGE DE LA FONCTION
         }
     }
 }
@@ -196,25 +203,25 @@ fun BookList(books: List<Book>) {
 
 
 @Composable
-fun BookItem(book: Book) {
+fun BookItem(book: Book, onBookClick: (Book) -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable { /* Action au clic future */ }
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onBookClick(book) }
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // NOUVEAU : Affichage de l'image de couverture avec Coil
             AsyncImage(
-                model = book.coverImageUrl, // Utilisation de la propriété calculée
+                model = book.coverImageUrl,
                 contentDescription = "Couverture de ${book.title}",
                 modifier = Modifier
-                    .size(64.dp, 96.dp) // Définir une taille rectangulaire typique pour une couverture
+                    .size(64.dp, 96.dp)
                     .padding(end = 16.dp),
-                contentScale = ContentScale.Crop // Coupe pour remplir la zone
+                contentScale = ContentScale.Crop
             )
 
-            // Informations sur le livre (Titre, Auteur, etc.)
             Column {
                 Text(text = book.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
 

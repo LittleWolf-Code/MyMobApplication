@@ -15,13 +15,13 @@ class MainViewModel: ViewModel() {
 
     private val _books = MutableStateFlow<List<Book>>(emptyList())
     val books: StateFlow<List<Book>> = _books
+    val bookDetails = MutableStateFlow<Book>(Book(""))
 
     val isLoading = MutableStateFlow(false)
 
     private val _numFound = MutableStateFlow(0)
     val numFound: StateFlow<Int> = _numFound
 
-    // MODIFIEZ la fonction search
     fun search(query: String) {
         viewModelScope.launch {
             isLoading.value = true
@@ -40,6 +40,10 @@ class MainViewModel: ViewModel() {
                 isLoading.value = false
             }
         }
+    }
+
+    fun SetbookDetails( Book : Book){
+        bookDetails.value = Book
     }
 
 }
