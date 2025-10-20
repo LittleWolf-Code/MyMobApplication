@@ -26,4 +26,8 @@ class MonRepository {
             parameter("q", query)
         }.body<OpenLibraryResponse>()
     }
+
+    suspend fun searchBookDetails(BookId : String) : {
+        val url =
+    }
 }
