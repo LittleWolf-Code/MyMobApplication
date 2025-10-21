@@ -28,7 +28,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material.icons.Icons
@@ -37,6 +36,8 @@ import androidx.compose.material.icons.filled.Menu
 import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale // Importez ContentScale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.myapplication.classe.Book
+import com.example.myapplication.classe.coverImageUrl
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,7 +48,6 @@ fun Recherche( Details : ()-> Unit, viewModel: MainViewModel) {
     val isLoading by viewModel.isLoading.collectAsState()
     val numFound by viewModel.numFound.collectAsState()
 
-    // NOUVEAU : État pour gérer l'affichage des filtres
     var filtersVisible by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -75,7 +75,7 @@ fun Recherche( Details : ()-> Unit, viewModel: MainViewModel) {
             )
 
 
-            // Affichage du nombre de résultats
+
             if (numFound > 0 && !isLoading) {
                 Text(
                     text = "$numFound résultats trouvés au total.",
@@ -92,7 +92,8 @@ fun Recherche( Details : ()-> Unit, viewModel: MainViewModel) {
                     books = books,
                     // NOUVEAU : Passe l'action de navigation
                     onBookClick = { book ->
-                        viewModel.SetbookDetails(book)
+                        viewModel.loadBookDetails(book)
+                        viewModel.setBook(book)
                         Details()
                     }
                 )

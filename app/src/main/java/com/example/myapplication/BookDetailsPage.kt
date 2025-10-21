@@ -23,35 +23,29 @@ import androidx.compose.foundation.layout.size
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.example.myapplication.classe.coverImageUrl
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BookDetails(viewModel: MainViewModel) {
+fun BookDetailsPage(viewModel: MainViewModel) {
     val bookDetails by viewModel.bookDetails.collectAsStateWithLifecycle()
+    val book by viewModel.book.collectAsStateWithLifecycle()
 
-    // Données simulées (remplacez ceci par le résultat de votre appel d'API)
     val detailsChargees = true
-    val livreDetails = mapOf(
-        "Titre" to bookDetails.title,
-        "Auteur" to bookDetails.author_name,
-        "Date de parution" to bookDetails.first_publish_year,
-    )
+
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(bookDetails.title ) },
-            )
+            MyTopAppBar(book.title)
         }
+
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -71,10 +65,10 @@ fun BookDetails(viewModel: MainViewModel) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AsyncImage(
-                        model = bookDetails.coverImageUrl,
-                        contentDescription = "Couverture du livre ${livreDetails["Titre"]}",
+                        model = book.coverImageUrl,
+                        contentDescription = "Couverture du livre ${book.title}",
                         modifier = Modifier
-                            .size(150.dp, 220.dp), // Taille plus grande pour les détails
+                            .size(150.dp, 220.dp),
                         contentScale = ContentScale.Crop
                     )
 
@@ -82,37 +76,57 @@ fun BookDetails(viewModel: MainViewModel) {
                 }
                 Spacer(modifier = Modifier.height(32.dp))
 
-                val authors = bookDetails.author_name?.joinToString() ?: "Auteur inconnu"
-                Text(text = "Auteur(s): $authors", style = MaterialTheme.typography.bodyMedium)
 
-                Spacer(modifier = Modifier.height(32.dp))
+                Column {
 
-                val year = bookDetails.first_publish_year?.toString() ?: "Année N/A"
-                Text(text = "Première publication: $year", style = MaterialTheme.typography.bodySmall)
+                    val authors = book.author_name?.joinToString(separator = ", ") ?: "Auteur inconnu"
+                    Text(text = "Auteur(s): $authors", style = MaterialTheme.typography.bodyMedium)
+
+                    Divider(modifier = Modifier.padding(vertical = 8.dp))
+
+                    val year = book.first_publish_year?.toString() ?: "Année N/A"
+                    Text(text = "Première publication: $year")
+
+                    Divider(modifier = Modifier.padding(vertical = 8.dp))
+
+                    Text(text = "Personage :")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    val subject_people = bookDetails.subject_people
+                    val peopleNames = subject_people.joinToString(separator = ", ")
+                    Text(text = peopleNames)
+
+                    Divider(modifier = Modifier.padding(vertical = 8.dp))
+
+                    Text(text = "Lieu :")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    val subject_places = bookDetails.subject_places
+                    val lieuNames = subject_places.joinToString(separator = ", ")
+                    Text(text = lieuNames)
+
+                    Divider(modifier = Modifier.padding(vertical = 8.dp))
+
+                    Text(text = "Thème :")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    val subject = bookDetails.subject_times
+                    val subjectNames = subject.joinToString(separator = ", ")
+                    Text(text = subjectNames)
+
+                    Divider(modifier = Modifier.padding(vertical = 8.dp))
+
+
+                    Text(text = "Description")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    val description = bookDetails.description.content
+                    Text(text = description)
+
+                    Divider(modifier = Modifier.padding(vertical = 8.dp))
+                }
 
 
             } else {
-                // Affichage pendant le chargement
                 CircularProgressIndicator(modifier = Modifier.padding(16.dp))
             }
         }
     }
 }
 
-// Composant utilitaire pour afficher une ligne du résumé
-@Composable
-fun ResumeItem(label: String, content: String) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = "$label :",
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.titleMedium
-        )
-        Text(
-            text = content,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(start = 16.dp, bottom = 8.dp)
-        )
-        Divider(modifier = Modifier.padding(vertical = 4.dp))
-    }
-}

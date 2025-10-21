@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
                                     viewmodel
                                 )
                             }
-                            entry<DetailsPage> {BookDetails(viewmodel)}
+                            entry<DetailsPage> {BookDetailsPage(viewmodel)}
                             entry<LecturePage>{Lecture()}
                             entry<FavoriPage>{Favori()}
 
