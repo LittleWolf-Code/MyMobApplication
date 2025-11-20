@@ -22,6 +22,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation3.runtime.entry
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import androidx.room.Room
+import com.example.myapplication.classe.AppDatabase
 import com.example.myapplication.ui.theme.MyApplicationTheme
 import com.example.myapplication.ui.theme.MyApplicationTheme
 
@@ -35,7 +37,20 @@ class FavoriPage(val name: String = "Favori") // favori
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val viewmodel: MainViewModel by viewModels()
+
+        val database = Room.databaseBuilder(
+            applicationContext,
+            AppDatabase::class.java,
+            "books.db"
+        )
+            .fallbackToDestructiveMigration()
+            .build()
+
+        val dao = database.bookDao()
+
+        val factory = MainViewModelFactory(dao)
+        val viewmodel: MainViewModel by viewModels { factory }
+
 
         setContent {
             MyApplicationTheme {
@@ -62,7 +77,7 @@ class MainActivity : ComponentActivity() {
                             }
                             entry<DetailsPage> {BookDetailsPage(viewmodel)}
                             entry<LecturePage>{Lecture()}
-                            entry<FavoriPage>{Favori()}
+                            entry<FavoriPage> {Favori(Details = {backStack.add(DetailsPage())},viewmodel) }
 
                         }
                     )

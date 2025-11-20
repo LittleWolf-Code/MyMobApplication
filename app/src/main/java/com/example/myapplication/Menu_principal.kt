@@ -31,7 +31,6 @@ fun Menu_principal(recherche : ()-> Unit , favori : ()-> Unit ) {
         topBar = {
             MyTopAppBar(title = "Menu Principal")
         },
-        containerColor = Color(0xFFFDFDFD)
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -51,7 +50,6 @@ fun Menu_principal(recherche : ()-> Unit , favori : ()-> Unit ) {
             Button(
                 onClick = recherche ,
                 shape = RoundedCornerShape(20.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF5C6BC0))
             ) {
                 Text("Recherche", modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             }
@@ -59,9 +57,9 @@ fun Menu_principal(recherche : ()-> Unit , favori : ()-> Unit ) {
             OutlinedButton(
                 onClick = favori,
                 shape = RoundedCornerShape(20.dp),
-                border = BorderStroke(1.dp, Color.Gray)
+                border = BorderStroke(2.dp, Color(0xFF3F51B5))
             ) {
-                Text("Favori", color = Color.Gray, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                Text("Favori", modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             }
 
         }

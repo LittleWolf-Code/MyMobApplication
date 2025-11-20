@@ -24,11 +24,6 @@ fun MyTopAppBar(title: String) {
                 Icon(Icons.Filled.Menu, contentDescription = "Menu")
             }
         },
-        actions = {
-            IconButton(onClick = { /* Handle favorite icon click */ }) {
-                Icon(Icons.Filled.Favorite, contentDescription = "Favorite", tint = Color.Black)
-            }
-        },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
     )
 }

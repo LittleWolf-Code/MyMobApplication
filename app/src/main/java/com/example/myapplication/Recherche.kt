@@ -48,7 +48,8 @@ fun Recherche( Details : ()-> Unit, viewModel: MainViewModel) {
     val isLoading by viewModel.isLoading.collectAsState()
     val numFound by viewModel.numFound.collectAsState()
 
-    var filtersVisible by remember { mutableStateOf(false) }
+    val errorMessage by viewModel.errorMessage.collectAsState()
+
 
     Scaffold(
         topBar = {
@@ -70,9 +71,26 @@ fun Recherche( Details : ()-> Unit, viewModel: MainViewModel) {
                 isEnabled = !isLoading,
 
                 // NOUVEAU : Passage de l'état et du toggle
-                filtersVisible = filtersVisible,
-                onToggleFilters = { filtersVisible = !filtersVisible }
+                filtersVisible = false,
+                onToggleFilters = {}
             )
+
+            if (errorMessage.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(16.dp))
+                // Afficher l'erreur en rouge pour la visibilité
+                Text(
+                    text = errorMessage,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                // Ajouter un message d'encouragement supplémentaire
+                Text(
+                    text = "Veuillez vérifier votre connexion ou réessayer.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(bottom = 16.dp)
+                )
+            }
 
 
 
@@ -150,12 +168,6 @@ fun SearchSection(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // NOUVEAU : Affichage conditionnel de la zone de filtre
-        if (filtersVisible) {
-            FilterArea()
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
         Button(
             onClick = onSearchClicked,
             enabled = isEnabled,
@@ -167,22 +179,6 @@ fun SearchSection(
 }
 
 
-@Composable
-fun FilterArea() {
-    Card(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = "Options de Filtre Avancé",
-                style = MaterialTheme.typography.titleMedium
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            // TODO: Ajouter ici les champs de filtre réels (e.g., Annee, Sujet, etc.)
-            Text("--- Zone de Filtres ---")
-        }
-    }
-}
 
 @Composable
 fun BookList(books: List<Book>, onBookClick: (Book) -> Unit) { // AJOUT : onBookClick

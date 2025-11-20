@@ -4,14 +4,23 @@ package com.example.myapplication
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.Room
+import com.example.myapplication.classe.AppDatabase
 import com.example.myapplication.classe.Book
+import com.example.myapplication.classe.BookDao
 import com.example.myapplication.classe.BookDetails
+import com.example.myapplication.classe.BookEntity
 import com.example.myapplication.classe.coverImageUrl
+import com.example.myapplication.classe.toEntity
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.http.HttpStatusCode
 
-class MainViewModel: ViewModel() {
+class MainViewModel(private val bookDao: BookDao) : ViewModel() {
     private val repository = MonRepository()
 
 
@@ -22,6 +31,17 @@ class MainViewModel: ViewModel() {
     val book = MutableStateFlow<Book>(Book(""))
     val bookDetails = MutableStateFlow<BookDetails>(BookDetails())
 
+    private val _errorMessage = MutableStateFlow("")
+    val errorMessage: StateFlow<String> = _errorMessage.asStateFlow()
+
+    private val _isFavorite = MutableStateFlow(false)
+    val isFavorite: StateFlow<Boolean> = _isFavorite.asStateFlow()
+
+    fun clearError() {
+        _errorMessage.value = ""
+    }
+
+
 
     val isLoading = MutableStateFlow(false)
 
@@ -31,6 +51,7 @@ class MainViewModel: ViewModel() {
     fun search(query: String) {
         viewModelScope.launch {
             isLoading.value = true
+            clearError()
             try {
                 val response = repository.searchBooks(query)
 
@@ -39,7 +60,9 @@ class MainViewModel: ViewModel() {
                 _numFound.value = response.numFound
 
             } catch (e: Exception) {
+
                 println("ERREUR D'EXTRACTION DE LIVRES: ${e.message}")
+                _errorMessage.value = "Erreur d'extraction de livres: ${e.message}"
                 _books.value = emptyList()
                 _numFound.value = 0 // Réinitialiser en cas d'erreur
             } finally {
@@ -52,11 +75,13 @@ class MainViewModel: ViewModel() {
     fun loadBookDetails(book: Book) {
         viewModelScope.launch {
             isLoading.value = true
+            clearError()
             try {
                 bookDetails.value = repository.searchBookDetails(book)
 
             } catch (e: Exception) {
                 println("ERREUR D'EXTRACTION DU DETAIL DU LIVRE: ${e.message}")
+                _errorMessage.value = "Erreur d'extraction de livres: ${e.message}"
                 bookDetails.value = BookDetails()
                 _numFound.value = 0 // Réinitialiser en cas d'erreur
             } finally {
@@ -68,4 +93,39 @@ class MainViewModel: ViewModel() {
 
     fun setBook(livre : Book ) { book.value = livre}
 
+    // ----- FAVORIS (Room) -----
+    fun addToFavorites(book: Book) {
+        print("add")
+        viewModelScope.launch(Dispatchers.IO) {
+            print("add")
+            bookDao.insertBook(book.toEntity())
+        }
+    }
+    fun DeleteFavorites(book: Book) {
+        print("delete")
+        viewModelScope.launch(Dispatchers.IO) {
+            bookDao.deleteBook(book.toEntity())
+        }
+    }
+
+    fun getFavorites(): StateFlow<List<BookEntity>> {
+        val flow = MutableStateFlow<List<BookEntity>>(emptyList())
+        viewModelScope.launch(Dispatchers.IO) {
+            flow.value = bookDao.getAllBooks()
+        }
+        return flow
+    }
+
+    fun checkFavoriteStatus(bookKey: String?) { // Utiliser la clé (key) du livre est plus efficace
+        // Lance une coroutine pour exécuter l'opération d'E/S (Input/Output)
+        viewModelScope.launch {
+            // Appelle la méthode du Repository
+            val status = bookDao.isBookInFavorites(bookKey)
+            val isFavorite = status > 0
+            // Met à jour l'état observable
+            _isFavorite.value = isFavorite
+        }
+    }
 }
+
+

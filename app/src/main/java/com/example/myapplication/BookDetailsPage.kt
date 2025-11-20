@@ -20,12 +20,18 @@ import androidx.compose.ui.unit.dp
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.*
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
@@ -37,8 +43,12 @@ import com.example.myapplication.classe.coverImageUrl
 fun BookDetailsPage(viewModel: MainViewModel) {
     val bookDetails by viewModel.bookDetails.collectAsStateWithLifecycle()
     val book by viewModel.book.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isLoading.collectAsState()
 
-    val detailsChargees = true
+
+    val errorMessage by viewModel.errorMessage.collectAsState()
+    val isFavorite by viewModel.isFavorite.collectAsStateWithLifecycle()
+    viewModel.checkFavoriteStatus(book.key)
 
 
     Scaffold(
@@ -56,7 +66,7 @@ fun BookDetailsPage(viewModel: MainViewModel) {
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            if (detailsChargees) {
+            if (!isLoading) {
 
                 // 1. AFFICHAGE DE L'IMAGE DE COUVERTURE
                 Row(
@@ -64,17 +74,68 @@ fun BookDetailsPage(viewModel: MainViewModel) {
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AsyncImage(
-                        model = book.coverImageUrl,
-                        contentDescription = "Couverture du livre ${book.title}",
-                        modifier = Modifier
-                            .size(150.dp, 220.dp),
-                        contentScale = ContentScale.Crop
-                    )
+                    if(errorMessage.isNotEmpty()){
+                        Spacer(modifier = Modifier.height(16.dp))
+                        // Afficher l'erreur en rouge pour la visibilité
+                        Text(
+                            text = errorMessage,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                        // Ajouter un message d'encouragement supplémentaire
+                        Text(
+                            text = "Veuillez vérifier votre connexion ou réessayer.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(bottom = 16.dp)
+                        )
+                    }
+                    else {
+                        AsyncImage(
+                            model = book.coverImageUrl,
+                            contentDescription = "Couverture du livre ${book.title}",
+                            modifier = Modifier
+                                .size(150.dp, 220.dp),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
 
 
                 }
                 Spacer(modifier = Modifier.height(32.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Button(
+                        // 🟢 Action du bouton basée sur l'état
+                        onClick = {
+                            if (isFavorite) {
+                                viewModel.DeleteFavorites(book) // Nouvelle fonction à implémenter
+                            } else {
+                                viewModel.addToFavorites(book)
+                            }
+                            viewModel.checkFavoriteStatus(book.key)
+
+                        },
+                        colors = if (isFavorite) ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error
+                        ) else ButtonDefaults.buttonColors()
+                    ) {
+
+                        Icon(
+                            imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            contentDescription = null,
+
+                            tint = if (isFavorite) Color.White else LocalContentColor.current
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+
+                        Text(if (isFavorite) "Enlever des favoris" else "Ajouter aux favoris")
+                    }
+                }
+
 
 
                 Column {
