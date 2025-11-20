@@ -112,11 +112,10 @@ fun BookDetailsPage(viewModel: MainViewModel) {
                         // 🟢 Action du bouton basée sur l'état
                         onClick = {
                             if (isFavorite) {
-                                viewModel.DeleteFavorites(book) // Nouvelle fonction à implémenter
+                                viewModel.deleteFavorites(book) // Nouvelle fonction à implémenter
                             } else {
                                 viewModel.addToFavorites(book)
                             }
-                            viewModel.checkFavoriteStatus(book.key)
 
                         },
                         colors = if (isFavorite) ButtonDefaults.buttonColors(

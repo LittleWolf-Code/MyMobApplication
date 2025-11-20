@@ -99,12 +99,34 @@ class MainViewModel(private val bookDao: BookDao) : ViewModel() {
         viewModelScope.launch(Dispatchers.IO) {
             print("add")
             bookDao.insertBook(book.toEntity())
+            checkFavoriteStatus(book.key)
         }
     }
-    fun DeleteFavorites(book: Book) {
-        print("delete")
-        viewModelScope.launch(Dispatchers.IO) {
-            bookDao.deleteBook(book.toEntity())
+    fun deleteFavorites(book: Book) {
+        viewModelScope.launch {
+            try {
+                // 1. Récupération de l'entité (doit être suspend)
+                val bookEntity = bookDao.getBookByKey(book.key)
+
+                // 2. Vérification de la nullité et suppression
+                if (bookEntity != null) {
+                    // Suppression uniquement si l'entité existe
+                    bookDao.deleteBook(bookEntity)
+
+                    // 3. Mise à jour de l'état APRÈS la suppression
+                    checkFavoriteStatus(book.key)
+                } else {
+                    // Gérer le cas où le livre n'est pas dans la base de données (déjà supprimé ?)
+                    println("Avertissement: Le livre avec la clé ${book.key} n'a pas été trouvé pour la suppression.")
+                    // Mettre à jour l'état au cas où
+                    checkFavoriteStatus(book.key)
+                }
+
+
+            } catch (e: Exception) {
+                println("Erreur lors de la suppression du favori: ${e.message}")
+                // Optionnel : Afficher un message d'erreur à l'utilisateur
+            }
         }
     }
 
